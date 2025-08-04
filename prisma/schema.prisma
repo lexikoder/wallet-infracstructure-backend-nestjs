@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id                 Int                    @id @default(autoincrement())
+  username           String                 @unique  
+  email              String                 @unique
+  password           String?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt 
+  role               Role                   @default(USER)
+  subscriptionApiKey SubscriptionApiKey?
+  refreshToken       RefreshToken[]
+}
+
+// this is stored in the apicount Json
+// {apitype:number
+//  count:number
+//  expiresat:number
+// }
+enum Subscription {
+  Free
+  Premium
+}
+
+model SubscriptionApiKey {
+  id        Int      @id @default(autoincrement())
+  apikeyiv  String   
+  apikeyencryptedkey String
+  apikeyhashedkey  String  @unique 
+  subscription    Subscription  @default(Free)
+  apicount        Json[]
+  user   User @relation(fields: [userId], references: [id],onDelete: Cascade)
+  userId Int  @unique
+}
+
+enum Network {
+  Sepolia
+  Ethereum
+  Base
+  BaseSepolia
+}
+model Wallet {
+  id        Int      @id @default(autoincrement())
+  addresses  String[]   
+  network    Network   @default(Sepolia)
+}
+
+model RefreshToken {
+  id               Int      @id @default(autoincrement())
+  refreshtoken     String @unique
+  expiredat        BigInt
+  user             User @relation(fields: [userId], references: [id],onDelete: Cascade)
+  userId           Int
+}
+
+
+
+
+ 
